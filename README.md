@@ -101,6 +101,20 @@ gets better:
 - if something fails: start Pinch in a terminal with `harbour-pinch` and add
   the output
 
+## Installation
+
+Packages for every release are on the
+[GitHub release page](https://github.com/t-sappl/harbour-pinch/releases):
+`aarch64` for 64-bit devices, `armv7hl` for 32-bit installations, `i486` for
+the Jolla Tablet. "Untrusted software" must be allowed in the settings.
+
+You can also use [Harpoon](https://github.com/JuhaniLehtimaeki/Harpoon), which
+installs apps straight from their releases and keeps them up to date. In
+Harpoon, choose "Add app" and scan this code, or enter
+`https://github.com/t-sappl/harbour-pinch`.
+
+<img src="screenshots/add-to-harpoon.png" alt="QR code to add Pinch to Harpoon" width="180">
+
 ## Usage
 
 1. Pair the earbuds in the Bluetooth settings of Sailfish OS.
