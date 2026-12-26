@@ -19,8 +19,13 @@ gestures and the other settings of the Nothing X app.
   gesture on the buds
 - **Battery** of the left and right earbud and the case, with charging state
 - **App cover** with the current mode, battery and a button for the next mode
-- **Connects the earbuds** from the app (button, pull-down menu, cover,
-  optionally on start and when you return to the app) and opens the control channel as soon as they are connected
+- **Connects the earbuds** from the app (button, pull-down menu, cover);
+  optionally by itself: while Pinch is in the foreground it keeps trying
+  until they are there, and opens the control channel as soon as they are
+- **In the case:** noise control is greyed out while both earbuds are in the
+  case (tested with Ear (3))
+- The settings appear once the earbuds are connected, only those your model
+  offers
 - **Gestures** per side: double/triple pinch, pinch and hold, double pinch and
   hold – including which modes "noise control" switches between
 - **Equalizer:** presets (Balanced, Voice, Treble, Bass) or a custom
@@ -53,10 +58,11 @@ the only supported models.
 | Feature | Ear (2) | Ear (3) | Ear (open) |
 |---|:-:|:-:|:-:|
 | Control channel, connects when the earbuds connect | ✅ | ✅ | 🔸 |
-| Connect the earbuds from the app / on start | 🔸 | 🔸 | 🔸 |
+| Connect the earbuds from the app, also automatically | 🔸 | ✅ | 🔸 |
 | Noise control: off, transparency, noise cancellation | ✅ | ✅ | – |
 | Noise cancellation strength (low, mid, high, adaptive) | ✅ | ✅ | – |
 | Personalized noise cancellation | 🔸 | ✅ | – |
+| Noise control greyed out while the earbuds are in the case | 🔸 | ✅ | – |
 | Battery left, right, case | ✅ | ✅ | 🔸 |
 | App cover (mode, battery, next mode) | 🔸 | ✅ | 🔸 |
 | Equalizer presets (Balanced, Voice, Treble, Bass) | 🔸 | ✅ | 🔸 |
@@ -98,7 +104,7 @@ gets better:
 ## Usage
 
 1. Pair the earbuds in the Bluetooth settings of Sailfish OS.
-2. In Pinch: pull down → **Choose earbuds**.
+2. In Pinch: tap **Choose earbuds** (also in the pull-down menu).
 3. If connecting fails with "control service not found", set the RFCOMM
    channel by hand in the settings (on a PC: `sdptool search --bdaddr <address> SP`).
 
@@ -124,6 +130,7 @@ Packets look like this (little endian):
 | Read ANC           | `0xC01E` | –                    |
 | Set ANC            | `0xF00F` | `01 <code> 00`       |
 | ANC report         | `0xE003` / `0x401E` | `xx <code> …` |
+| Bud status         | `0xE002` (pushed on changes) | `count, (id, status)…`; `81` in the case (seen on Ear (3)) |
 | Read battery       | `0xC007` | –                    |
 | Battery report     | `0xE001` / `0x4007` | `count, (id, level)…` |
 | Serial / firmware  | `0xC006` / `0xC042` | reply `0x4006` / `0x4042` |
