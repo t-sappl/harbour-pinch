@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.1.1
+
+- Noise control is greyed out while both earbuds are in the case (tested
+  with Ear (3)).
+- Fixed: the chosen earbuds and the settings were lost when the app was
+  closed (choose your earbuds once more after the update).
+- Connecting: while Pinch is in the foreground and the earbuds are not
+  connected, it keeps trying to connect them; "Connect earbuds" button.
+- New About page; the "More" entry is set off by a line
+- Settings are only shown while the earbuds are connected
+- Plain, thinner arrows on entries that open a page
+- Noise control tiles: smaller font, so long words no longer break apart
+- Nothing Headphone (1) and CMF Buds 2 are recognized by name and offer
+  spatial audio on/off (not tested on these devices)
+- German translation: the Equalizer and "More" pages and their entries on the
+  main page were still shown in English
+
 ## 1.1.0
 
 - Equalizer: presets (Balanced, Voice, Treble, Bass) and a custom preset with

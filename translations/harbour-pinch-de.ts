@@ -12,12 +12,52 @@
         <translation>Geräuschkontrolle für Nothing-Earbuds. Inoffizielle App, steht in keiner Verbindung zu Nothing Technology.</translation>
     </message>
     <message>
-        <source>Protocol knowledge from the community projects &lt;a href=&quot;https://github.com/radiance-project/ear-web&quot;&gt;ear-web&lt;/a&gt; and &lt;a href=&quot;https://github.com/DaanHessen/earctl&quot;&gt;earctl&lt;/a&gt;. Licensed under the GPL-3.0-or-later.</source>
-        <translation>Protokollwissen aus den Community-Projekten &lt;a href=&quot;https://github.com/radiance-project/ear-web&quot;&gt;ear-web&lt;/a&gt; und &lt;a href=&quot;https://github.com/DaanHessen/earctl&quot;&gt;earctl&lt;/a&gt;. Lizenziert unter der GPL-3.0-or-later.</translation>
-    </message>
-    <message>
         <source>Source code</source>
         <translation>Quellcode</translation>
+    </message>
+    <message>
+        <source>Version %1</source>
+        <translation>Version %1</translation>
+    </message>
+    <message>
+        <source>License and source code</source>
+        <translation>Lizenz und Quellcode</translation>
+    </message>
+    <message>
+        <source>Free software under the GNU General Public License, version 3 or later.</source>
+        <translation>Freie Software unter der GNU General Public License, Version 3 oder neuer.</translation>
+    </message>
+    <message>
+        <source>Privacy policy</source>
+        <translation>Datenschutz</translation>
+    </message>
+    <message>
+        <source>Report a problem</source>
+        <translation>Problem melden</translation>
+    </message>
+    <message>
+        <source>Problems and ideas are collected on GitHub.</source>
+        <translation>Probleme und Ideen werden auf GitHub gesammelt.</translation>
+    </message>
+    <message>
+        <source>GitHub issue</source>
+        <translation>GitHub-Issue</translation>
+    </message>
+    <message>
+        <source>Thanks</source>
+        <translation>Danke</translation>
+    </message>
+    <message>
+        <source>Protocol knowledge from the community projects %1 and %2.</source>
+        <translation>Protokollwissen aus den Community-Projekten %1 und %2.</translation>
+    </message>
+    <message>
+        <source>Development</source>
+        <translation>Entwicklung</translation>
+    </message>
+    <message>
+        <source>Developed with the assistance of an AI model (Claude by Anthropic) and tested by the developer on a Jolla Phone (2026).</source>
+        <translation>Mit Unterstützung eines KI-Modells (Claude von Anthropic) entwickelt und vom Entwickler auf einem Jolla Phone (2026) getestet.</translation>
     </message>
 </context>
 <context>
@@ -84,6 +124,10 @@
     <message>
         <source>ANC</source>
         <translation>ANC</translation>
+    </message>
+    <message>
+        <source>In the case</source>
+        <translation>Im Case</translation>
     </message>
 </context>
 <context>
@@ -191,35 +235,35 @@
     <name>EqPage</name>
     <message>
         <source>Equalizer</source>
-        <translation type="unfinished"></translation>
+        <translation>Equalizer</translation>
     </message>
     <message>
         <source>Balanced</source>
-        <translation type="unfinished"></translation>
+        <translation>Balance</translation>
     </message>
     <message>
         <source>Voice</source>
-        <translation type="unfinished"></translation>
+        <translation>Stimme</translation>
     </message>
     <message>
         <source>Treble</source>
-        <translation type="unfinished"></translation>
+        <translation>Höhen</translation>
     </message>
     <message>
         <source>Bass</source>
-        <translation type="unfinished"></translation>
+        <translation>Bass</translation>
     </message>
     <message>
         <source>Custom</source>
-        <translation type="unfinished"></translation>
+        <translation>Eigene</translation>
     </message>
     <message>
         <source>Mid</source>
-        <translation type="unfinished">Mittel</translation>
+        <translation>Mitten</translation>
     </message>
     <message>
         <source>These earbuds did not answer the custom EQ request.</source>
-        <translation type="unfinished"></translation>
+        <translation>Diese Earbuds haben die Abfrage des eigenen Equalizers nicht beantwortet.</translation>
     </message>
 </context>
 <context>
@@ -454,16 +498,8 @@
         <translation>Keine Earbuds gewählt</translation>
     </message>
     <message>
-        <source>Pull down to choose your Nothing earbuds</source>
-        <translation>Zieh nach unten, um deine Nothing-Earbuds zu wählen</translation>
-    </message>
-    <message>
         <source>Connected</source>
         <translation>Verbunden</translation>
-    </message>
-    <message>
-        <source>Connecting…</source>
-        <translation>Verbinde …</translation>
     </message>
     <message>
         <source>Not connected</source>
@@ -631,74 +667,78 @@
     </message>
     <message>
         <source>Equalizer</source>
-        <translation type="unfinished"></translation>
+        <translation>Equalizer</translation>
     </message>
     <message>
         <source>Custom</source>
-        <translation type="unfinished"></translation>
+        <translation>Eigene</translation>
     </message>
     <message>
         <source>Voice</source>
-        <translation type="unfinished"></translation>
+        <translation>Stimme</translation>
     </message>
     <message>
         <source>Treble</source>
-        <translation type="unfinished"></translation>
+        <translation>Höhen</translation>
     </message>
     <message>
         <source>Bass</source>
-        <translation type="unfinished"></translation>
+        <translation>Bass</translation>
     </message>
     <message>
         <source>Balanced</source>
-        <translation type="unfinished"></translation>
+        <translation>Balance</translation>
     </message>
     <message>
         <source>More</source>
-        <translation type="unfinished"></translation>
+        <translation>Mehr</translation>
     </message>
     <message>
         <source>Find my earbuds, fit test, device info</source>
-        <translation type="unfinished"></translation>
+        <translation>Earbuds suchen, Passform-Test, Geräteinfo</translation>
+    </message>
+    <message>
+        <source>The earbuds are in the case.</source>
+        <translation>Die Earbuds sind im Case.</translation>
     </message>
 </context>
 <context>
     <name>MorePage</name>
     <message>
         <source>More</source>
-        <translation type="unfinished"></translation>
+        <translation>Mehr</translation>
     </message>
     <message>
         <source>Find my earbuds</source>
-        <translation type="unfinished">Earbuds suchen</translation>
+        <translation>Earbuds suchen</translation>
     </message>
     <message>
         <source>Let an earbud play a loud sound</source>
-        <translation type="unfinished">Einen Earbud laut klingeln lassen</translation>
+        <translation>Einen Earbud laut klingeln lassen</translation>
     </message>
     <message>
         <source>Ear tip fit test</source>
-        <translation type="unfinished">Passform-Test</translation>
+        <translation>Passform-Test</translation>
     </message>
     <message>
         <source>Check whether the ear tips seal well</source>
-        <translation type="unfinished">Prüfen, ob die Aufsätze dicht sitzen</translation>
+        <translation>Prüfen, ob die Aufsätze dicht sitzen</translation>
     </message>
     <message>
         <source>Info</source>
-        <translation type="unfinished">Info</translation>
+        <translation>Info</translation>
     </message>
     <message>
         <source>Model</source>
-        <translation type="unfinished">Modell</translation>
+        <translation>Modell</translation>
     </message>
     <message>
         <source>Firmware</source>
-        <translation type="unfinished">Firmware</translation>
+        <translation>Firmware</translation>
     </message>
     <message>
         <source>Serial number</source>
-        <translation type="unfinished">Seriennummer</translation>
+        <translation>Seriennummer</translation>
     </message>
 </context>
 <context>

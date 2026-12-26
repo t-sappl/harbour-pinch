@@ -11,6 +11,8 @@
 #include "nothingprotocol.h"
 #include "rfcommchannel.h"
 
+#include <QGuiApplication>
+#include <QStandardPaths>
 #include <QDBusConnection>
 #include <QDBusMessage>
 #include <QDBusPendingCallWatcher>
@@ -63,6 +65,9 @@ const int RetryDelayMs = 3000;
 const int AutoRetries = 6;
 const int WatchdogMs = 15000;
 const int WatchdogTries = 4;
+// While the app is in the foreground and the earbuds are not connected, try
+// again this long after a failed attempt.
+const int AudioRetryPauseMs = 3000;
 // Safety limit for paging through the remembered devices.
 const int DualMaxPages = 20;
 
@@ -88,8 +93,17 @@ int gestureKey(int side, int type)
 }
 }
 
+// Sailjail keeps only ~/.config/<organization>/<application>/ across app
+// starts; the default QSettings file next to that directory is lost.
+static QString settingsFile()
+{
+    return QStandardPaths::writableLocation(QStandardPaths::AppConfigLocation)
+        + QStringLiteral("/harbour-pinch.conf");
+}
+
 EarController::EarController(QObject *parent)
     : QObject(parent)
+    , m_settings(settingsFile(), QSettings::NativeFormat)
     , m_profile(new BluezProfile(this))
     , m_channel(nullptr)
     , m_operationId(0)
@@ -109,6 +123,11 @@ EarController::EarController(QObject *parent)
     , m_ancSupported(true)
     , m_ancSeen(false)
     , m_audioConnecting(false)
+    , m_startupPending(false)
+    , m_inCase(false)
+    , m_budStatusSeen(false)
+    , m_budsInCase(false)
+    , m_guessInCase(false)
     , m_autoConnectAudio(true)
     , m_autoConnectTried(false)
     , m_modelBase(modelinfo::Unknown)
@@ -154,6 +173,7 @@ EarController::EarController(QObject *parent)
     m_autoConnectAudio = m_settings.value(KeyAutoConnect, true).toBool();
     m_spatialAudio = m_settings.value(KeySpatialAudio, false).toBool();
     updateModelBase();
+    m_startupPending = !m_address.isEmpty() && m_autoConnectAudio;
 
     connect(m_profile, &BluezProfile::connectionReady, this, &EarController::onProfileConnection);
     connect(m_profile, &BluezProfile::disconnectionRequested,
@@ -161,7 +181,10 @@ EarController::EarController(QObject *parent)
 
     m_connectDelay.setSingleShot(true);
     m_connectDelay.setInterval(ConnectDelayMs);
-    connect(&m_connectDelay, &QTimer::timeout, this, &EarController::openConnection);
+    connect(&m_connectDelay, &QTimer::timeout, this, [this]() {
+        openConnection();
+        emit audioConnectingChanged();
+    });
 
     m_connectTimeout.setSingleShot(true);
     m_connectTimeout.setInterval(ConnectTimeoutMs);
@@ -199,6 +222,20 @@ EarController::EarController(QObject *parent)
     m_fitTimeout.setInterval(FitTimeoutMs);
     connect(&m_fitTimeout, &QTimer::timeout, this, &EarController::onFitTimeout);
 
+    m_audioRetry.setSingleShot(true);
+    m_audioRetry.setInterval(AudioRetryPauseMs);
+    connect(&m_audioRetry, &QTimer::timeout, this, [this]() {
+        if (audioSearchWanted())
+            connectAudio();
+        emit audioConnectingChanged(); // also if nothing was started
+    });
+    // No attempts while the app is a cover or the display is off.
+    connect(qGuiApp, &QGuiApplication::applicationStateChanged, this,
+            [this](Qt::ApplicationState state) {
+        if (state != Qt::ApplicationActive)
+            stopAudioSearch();
+    });
+
     // Safety net: the system has the earbuds connected but the control
     // channel is not open and nothing is pending - try again a few times.
     m_watchdog.setInterval(WatchdogMs);
@@ -234,6 +271,8 @@ void EarController::checkStartupState()
         QDBusPendingReply<ManagedObjectList> reply = *w;
         if (reply.isError()) {
             qWarning() << "Startup: BlueZ not reachable:" << reply.error().message();
+            m_startupPending = false;
+            emit audioConnectingChanged();
             return;
         }
         const ManagedObjectList objects = reply.value();
@@ -249,6 +288,8 @@ void EarController::checkStartupState()
             return;
         }
         qWarning() << "Startup: remembered earbuds" << m_address << "not found in BlueZ";
+        m_startupPending = false;
+        emit audioConnectingChanged();
     });
 }
 
@@ -267,8 +308,17 @@ void EarController::onWatchdog()
 
 void EarController::ensureConnected()
 {
-    if (m_address.isEmpty() || !m_systemConnected || m_userDisconnected
-        || m_state != Disconnected || m_connectDelay.isActive() || m_audioConnecting)
+    if (m_address.isEmpty() || m_userDisconnected)
+        return;
+    if (!m_systemConnected) {
+        // Not before the first report: that one makes the first attempt.
+        if (m_autoConnectAudio && m_autoConnectTried && !audioConnecting()) {
+            setErrorString(QString());
+            connectAudio();
+        }
+        return;
+    }
+    if (m_state != Disconnected || m_connectDelay.isActive() || m_audioConnecting)
         return;
     qDebug() << "App active, earbuds connected: opening the control channel";
     m_watchdogTries = 0;
@@ -296,6 +346,9 @@ void EarController::selectDevice(const QString &address, const QString &name,
                                  bool systemConnected)
 {
     const bool newDevice = address != m_address;
+    stopAudioSearch();
+    m_autoConnectTried = true;
+    m_startupPending = false;
     m_userDisconnected = false;
     m_watchdogTries = 0;
     if (newDevice) {
@@ -359,6 +412,10 @@ void EarController::setAutoConnectAudio(bool enabled)
         return;
     m_autoConnectAudio = enabled;
     m_settings.setValue(KeyAutoConnect, enabled);
+    if (!enabled)
+        stopAudioSearch();
+    else if (audioSearchWanted() && !m_audioConnecting)
+        m_audioRetry.start();
     emit autoConnectAudioChanged();
 }
 
@@ -389,6 +446,7 @@ void EarController::connectNow()
     m_userDisconnected = false;
     m_watchdogTries = 0;
     setErrorString(QString());
+    stopAudioSearch();
     if (m_systemConnected)
         reconnect();
     else
@@ -417,9 +475,14 @@ void EarController::onAudioConnectFinished(QDBusPendingCallWatcher *watcher)
 {
     watcher->deleteLater();
     m_audioConnecting = false;
-    emit audioConnectingChanged();
 
     QDBusPendingReply<> reply = *watcher;
+    // Also after success: the Connected property may follow a moment later.
+    const bool again = audioSearchWanted();
+    if (again)
+        m_audioRetry.start(); // before the signal: "connecting" stays true
+    emit audioConnectingChanged();
+
     if (!reply.isError()) {
         // The Connected property change starts the control channel.
         qDebug() << "Audio connected";
@@ -431,6 +494,9 @@ void EarController::onAudioConnectFinished(QDBusPendingCallWatcher *watcher)
     qWarning() << "Device1.Connect failed:" << name << message;
     if (name == QLatin1String("org.bluez.Error.AlreadyConnected")
         || name == QLatin1String("org.bluez.Error.InProgress"))
+        return;
+    // No message between two attempts, or if the earbuds connected by themselves.
+    if (again || m_systemConnected)
         return;
 
     if (message.contains(QLatin1String("page-timeout"), Qt::CaseInsensitive)
@@ -453,6 +519,7 @@ bool EarController::retryLater(const char *reason)
     closeConnection();
     setErrorString(QString());
     m_connectDelay.start(RetryDelayMs);
+    emit audioConnectingChanged();
     return true;
 }
 
@@ -465,11 +532,28 @@ void EarController::reconnect()
     openConnection();
 }
 
+bool EarController::audioSearchWanted() const
+{
+    return !m_address.isEmpty() && m_autoConnectAudio && m_autoConnectTried
+        && !m_systemConnected && !m_userDisconnected
+        && QGuiApplication::applicationState() == Qt::ApplicationActive;
+}
+
+void EarController::stopAudioSearch()
+{
+    if (m_audioRetry.isActive()) {
+        m_audioRetry.stop();
+        emit audioConnectingChanged();
+    }
+}
+
 void EarController::disconnectDevice()
 {
     m_userDisconnected = true;
+    stopAudioSearch();
     m_connectDelay.stop();
     closeConnection();
+    emit audioConnectingChanged();
 }
 
 void EarController::onSystemConnectionChanged(const QString &address, const QString &path,
@@ -485,12 +569,14 @@ void EarController::onSystemConnectionChanged(const QString &address, const QStr
         m_settings.setValue(KeyPath, m_path);
     }
     setModelName(modelName);
+    m_startupPending = false;
     m_userDisconnected = false;
     m_watchdogTries = 0;
 
     setSystemConnected(connected);
     if (connected) {
         m_autoConnectTried = true;
+        stopAudioSearch();
         setErrorString(QString());
         m_retriesLeft = AutoRetries;
         if (m_state == Disconnected) {
@@ -506,7 +592,13 @@ void EarController::onSystemConnectionChanged(const QString &address, const QStr
         m_connectDelay.stop();
         closeConnection();
         setErrorString(QString());
+        // Keep looking for them, e.g. after they went back into the case.
+        if (audioSearchWanted() && !m_audioConnecting) {
+            m_audioRetry.start();
+            emit audioConnectingChanged();
+        }
     }
+    emit audioConnectingChanged(); // startup or delay state
 }
 
 QString EarController::devicePath() const
@@ -651,6 +743,8 @@ void EarController::onChannelConnected()
     setErrorString(QString());
     setState(Connected);
     m_ancSeen = false;
+    m_budStatusSeen = false;
+    m_guessInCase = true;
     requestAnc();
     requestBattery();
     m_batteryPoll.start();
@@ -724,6 +818,7 @@ void EarController::closeConnection()
     }
     m_buffer.clear();
     setState(Disconnected);
+    updateInCase();
 }
 
 void EarController::onDataReceived(const QByteArray &data)
@@ -740,9 +835,14 @@ void EarController::onDataReceived(const QByteArray &data)
             continue;
         }
         quint8 code = 0;
+        quint8 left = 0;
+        quint8 right = 0;
         nothing::BatteryStatus battery;
         if (handleFeaturePacket(packet)) {
             // handled
+        } else if (nothing::parseBudStatus(packet, left, right)) {
+            m_budStatusSeen = true;
+            m_budsInCase = left == nothing::resp::BudInCase && right == nothing::resp::BudInCase;
         } else if (nothing::parseAnc(packet, code)) {
             m_ancSeen = true;
             setAncSupported(true);
@@ -756,6 +856,7 @@ void EarController::onDataReceived(const QByteArray &data)
                          battery.single.charging);
         }
     }
+    updateInCase();
 }
 
 void EarController::applyAncCode(quint8 code)
@@ -773,6 +874,9 @@ void EarController::applyAncCode(quint8 code)
     default:
         return;
     }
+
+    if (mode != ModeOff)
+        m_guessInCase = false;
 
     if (strength != m_strength)
         m_settings.setValue(KeyStrength, strength);
@@ -833,8 +937,29 @@ void EarController::setAncStrength(int strength)
     sendAncCode(strengthCode(strength));
 }
 
+void EarController::updateInCase()
+{
+    bool inCase = false;
+    if (m_state == Connected && m_ancSupported) {
+        if (m_budStatusSeen) {
+            inCase = m_budsInCase;
+        } else {
+            // The status only comes on changes. Until then on Ear (3): the
+            // case reports a level and the earbuds say "off".
+            inCase = m_guessInCase && m_modelBase == int(modelinfo::B173)
+                && m_batteryCase >= 0 && m_mode == ModeOff;
+        }
+    }
+    if (inCase == m_inCase)
+        return;
+    m_inCase = inCase;
+    emit inCaseChanged();
+}
+
 void EarController::cycleMode()
 {
+    if (m_inCase)
+        return;
     // Same order as the pinch gesture on the buds.
     switch (m_mode) {
     case ModeNoiseCancellation: setAncMode(ModeTransparency); break;
@@ -857,6 +982,7 @@ void EarController::sendAncCode(quint8 code)
 {
     if (m_state != Connected || !m_ancSupported)
         return;
+    m_guessInCase = false; // chosen here, not reported by the case
     send(nothing::cmd::SetAnc, nothing::setAncPayload(code));
     // Update optimistically, the confirmation read corrects it if needed.
     applyAncCode(code);

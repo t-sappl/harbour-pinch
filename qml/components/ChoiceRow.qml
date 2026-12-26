@@ -45,7 +45,7 @@ Row {
                 width: parent.width - 2 * Theme.paddingSmall
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.Wrap
-                font.pixelSize: root.tall ? Theme.fontSizeMedium : Theme.fontSizeSmall
+                font.pixelSize: Theme.fontSizeSmall
                 text: modelData.label
                 color: tile.highlighted ? Theme.highlightColor : Theme.primaryColor
             }

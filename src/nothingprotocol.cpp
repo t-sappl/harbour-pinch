@@ -121,6 +121,28 @@ bool parseAnc(const Packet &packet, uint8_t &ancCode)
     return true;
 }
 
+bool parseBudStatus(const Packet &packet, uint8_t &left, uint8_t &right)
+{
+    if (packet.command != resp::BudStatus || packet.payload.empty())
+        return false;
+
+    bool haveLeft = false;
+    bool haveRight = false;
+    for (size_t i = 0; i < packet.payload[0]; ++i) {
+        const size_t index = 1 + i * 2;
+        if (index + 1 >= packet.payload.size())
+            break;
+        if (packet.payload[index] == 0x02) {
+            left = packet.payload[index + 1];
+            haveLeft = true;
+        } else if (packet.payload[index] == 0x03) {
+            right = packet.payload[index + 1];
+            haveRight = true;
+        }
+    }
+    return haveLeft && haveRight;
+}
+
 bool parseBattery(const Packet &packet, BatteryStatus &status)
 {
     if (packet.command != resp::BatteryPrimary && packet.command != resp::BatterySecondary)

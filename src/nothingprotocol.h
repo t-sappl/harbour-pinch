@@ -66,6 +66,8 @@ namespace resp {
 // unsolicited when the mode is changed on the buds (pinch gesture).
 static const uint16_t AncPrimary = 0xE003;
 static const uint16_t AncSecondary = 0x401E;
+static const uint16_t BudStatus = 0xE002;
+static const uint8_t BudInCase = 0x81;
 // Battery report, sent as answer to RequestBattery and unsolicited on change.
 static const uint16_t BatteryPrimary = 0xE001;
 static const uint16_t BatterySecondary = 0x4007;
@@ -259,6 +261,11 @@ std::vector<uint8_t> setAncPayload(uint8_t ancCode);
 // Extracts the ANC code from an ANC response/notification. Returns false if
 // the packet is not an ANC packet or carries an unknown value.
 bool parseAnc(const Packet &packet, uint8_t &ancCode);
+
+// Status of the two buds, pushed by the earbuds on changes (0xE002): same
+// layout as the battery packet. Only "in the case" is reliable (seen on
+// Ear (3)). Returns false unless both buds are listed.
+bool parseBudStatus(const Packet &packet, uint8_t &left, uint8_t &right);
 
 } // namespace nothing
 

@@ -100,6 +100,8 @@ class EarController : public QObject
     Q_PROPERTY(int fitRight READ fitRight NOTIFY fitChanged)
     Q_PROPERTY(int ancMode READ ancMode NOTIFY ancChanged)
     Q_PROPERTY(int ancStrength READ ancStrength NOTIFY ancChanged)
+    // Both buds are in the case: noise control is off and not shown
+    Q_PROPERTY(bool inCase READ inCase NOTIFY inCaseChanged)
     Q_PROPERTY(QString errorString READ errorString NOTIFY errorStringChanged)
     Q_PROPERTY(int manualChannel READ manualChannel WRITE setManualChannel NOTIFY manualChannelChanged)
     // Battery in percent, -1 when the component is not reported.
@@ -174,7 +176,15 @@ public:
     int formFactor() const;
     bool ancSupported() const { return m_ancSupported; }
     bool systemConnected() const { return m_systemConnected; }
-    bool audioConnecting() const { return m_audioConnecting; }
+    // Also true in the pause between two attempts after the app started.
+    // Also true while an attempt is about to start, so the button never offers
+    // to connect in between.
+    bool audioConnecting() const
+    {
+        return m_audioConnecting || m_audioRetry.isActive()
+            || m_startupPending || m_connectDelay.isActive();
+    }
+    bool inCase() const { return m_inCase; }
     bool autoConnectAudio() const { return m_autoConnectAudio; }
     void setAutoConnectAudio(bool enabled);
 
@@ -237,8 +247,8 @@ public:
     // control channel follows automatically once the system reports it.
     Q_INVOKABLE void connectNow();
     Q_INVOKABLE void reconnect();
-    // Opens the control channel if the system has the earbuds connected
-    // but the channel is not open (called when the app becomes active).
+    // Called when the app becomes active: opens a missing control channel, or
+    // tries once to connect the earbuds if that setting is on.
     Q_INVOKABLE void ensureConnected();
     Q_INVOKABLE void disconnectDevice();
     Q_INVOKABLE void setAncMode(int mode);
@@ -289,6 +299,7 @@ signals:
     void ancSupportedChanged();
     void systemConnectedChanged();
     void audioConnectingChanged();
+    void inCaseChanged();
     void autoConnectAudioChanged();
     void infoChanged();
     void featuresChanged();
@@ -318,6 +329,9 @@ private:
     void onWatchdog();
     void checkStartupState();
     void connectAudio();
+    bool audioSearchWanted() const;
+    void stopAudioSearch();
+    void updateInCase();
     void setSystemConnected(bool connected);
     void setAncSupported(bool supported);
     void setModelName(const QString &modelName);
@@ -355,6 +369,7 @@ private:
     QList<quint16> m_requestQueue;
     QTimer m_dualRefresh;
     QTimer m_handoverTimer;
+    QTimer m_audioRetry;
 
     std::vector<quint8> m_buffer;
     quint8 m_operationId;
@@ -380,8 +395,13 @@ private:
     bool m_ancSupported;
     bool m_ancSeen;          // an ANC report arrived on the current connection
     bool m_audioConnecting;
+    bool m_startupPending;   // waiting for the first report about the earbuds
+    bool m_inCase;
+    bool m_budStatusSeen;
+    bool m_budsInCase;       // from the last bud status
+    bool m_guessInCase;      // no bud status and no other mode since connecting
     bool m_autoConnectAudio;
-    bool m_autoConnectTried; // auto-connect runs at most once per app start
+    bool m_autoConnectTried; // the first report after the app start was handled
 
     int m_modelBase;
     QString m_serial;

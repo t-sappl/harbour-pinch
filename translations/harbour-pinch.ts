@@ -12,11 +12,51 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Protocol knowledge from the community projects &lt;a href=&quot;https://github.com/radiance-project/ear-web&quot;&gt;ear-web&lt;/a&gt; and &lt;a href=&quot;https://github.com/DaanHessen/earctl&quot;&gt;earctl&lt;/a&gt;. Licensed under the GPL-3.0-or-later.</source>
+        <source>Source code</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Source code</source>
+        <source>Version %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>License and source code</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Free software under the GNU General Public License, version 3 or later.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Privacy policy</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Report a problem</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Problems and ideas are collected on GitHub.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>GitHub issue</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Thanks</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Protocol knowledge from the community projects %1 and %2.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Development</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Developed with the assistance of an AI model (Claude by Anthropic) and tested by the developer on a Jolla Phone (2026).</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -83,6 +123,10 @@
     </message>
     <message>
         <source>ANC</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>In the case</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -454,15 +498,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Pull down to choose your Nothing earbuds</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Connected</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Connecting…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -659,6 +695,10 @@
     </message>
     <message>
         <source>Find my earbuds, fit test, device info</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The earbuds are in the case.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

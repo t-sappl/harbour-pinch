@@ -2,9 +2,11 @@
  * harbour-pinch - ANC control for Nothing earbuds on Sailfish OS
  * SPDX-License-Identifier: GPL-3.0-or-later
  *
- * Which features a model offers. Only the models this app is tested with
- * are listed; anything else is "Unknown" and gets the features that are
- * safe to try (the app then shows readable features once the buds answer).
+ * Which features a model offers. Listed are the models this app is tested
+ * with, plus B170 and B179 (not tested, taken from earctl) for their
+ * write-only spatial audio. Anything else is "Unknown" and gets the features
+ * that are safe to try (the app then shows readable features once the buds
+ * answer).
  * Sources: earctl models.rs and ear-web's per-model pages.
  */
 
@@ -20,7 +22,9 @@ enum Base {
     Unknown = 0,
     B155, // Nothing Ear (2)
     B173, // Nothing Ear (3)
-    B174  // Nothing Ear (open)
+    B174, // Nothing Ear (open)
+    B170, // Nothing Headphone (1), untested
+    B179  // CMF Buds 2, untested
 };
 
 inline Base fromSku(const QString &sku)
@@ -42,7 +46,11 @@ inline Base fromSku(const QString &sku)
 // device reports itself.
 inline Base fromName(const QString &name)
 {
-    const QString lower = name.toLower();
+    const QString lower = name.toLower().trimmed();
+    // Matched at the end of the name, so that "CMF Buds 2a" or "CMF Buds 2
+    // Plus" are not taken for it. Its SKU ("00") is too vague to rely on.
+    if (lower.endsWith(QLatin1String("cmf buds 2")))
+        return B179;
     if (!lower.contains(QLatin1String("nothing")))
         return Unknown;
     if (lower.contains(QLatin1String("ear (2)")))
@@ -51,6 +59,9 @@ inline Base fromName(const QString &name)
         return B173;
     if (lower.contains(QLatin1String("ear (open)")))
         return B174;
+    // At the end only: the "Headphone (1) Pro" is a different model
+    if (lower.endsWith(QLatin1String("headphone (1)")))
+        return B170;
     return Unknown;
 }
 
@@ -60,6 +71,8 @@ inline QString displayName(Base base)
     case B155: return QStringLiteral("Nothing Ear (2)");
     case B173: return QStringLiteral("Nothing Ear (3)");
     case B174: return QStringLiteral("Nothing Ear (open)");
+    case B170: return QStringLiteral("Nothing Headphone (1)");
+    case B179: return QStringLiteral("CMF Buds 2");
     default:   return QString();
     }
 }
@@ -69,10 +82,11 @@ inline QString displayName(Base base)
 inline bool inEarDetection(Base b)  { return b != B174; }
 inline bool fitTest(Base b)         { return b == B155 || b == B173; }
 inline bool personalizedAnc(Base b) { return b == B155; }
-inline bool enhancedBass(Base b)    { return b == B173; }
+inline bool enhancedBass(Base b)    { return b == B173 || b == B170 || b == B179; }
 inline bool superMic(Base b)        { return b == B173; }
-inline bool spatialAudio(Base b)    { return b == B173; } // write-only, no read
-inline bool dualConnection(Base b)  { return b == B155 || b == B173 || b == B174; }
+// Write-only, no read
+inline bool spatialAudio(Base b)    { return b == B173 || b == B170 || b == B179; }
+inline bool dualConnection(Base b)  { return b != Unknown; }
 // EQ presets (Balance/Voice/Treble/Bass); all three tested models answer.
 inline bool eq(Base b)              { Q_UNUSED(b); return true; }
 // Custom (3-band) EQ. Protocol code ported from earctl; not yet confirmed

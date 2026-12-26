@@ -7,7 +7,6 @@ BackgroundItem {
 
     property string text
     property string description
-
     width: parent.width
     height: Math.max(Theme.itemSizeSmall, column.height + 2 * Theme.paddingMedium)
 
@@ -38,14 +37,17 @@ BackgroundItem {
         }
     }
 
-    Icon {
+    // A thin arrow, not the theme icon icon-m-right: that has a grey disc
+    Label {
         id: arrow
         anchors {
             right: parent.right
             rightMargin: Theme.horizontalPageMargin
             verticalCenter: parent.verticalCenter
         }
-        source: "image://theme/icon-m-right"
-        highlighted: root.highlighted
+        text: "›"
+        font.pixelSize: Theme.fontSizeLarge
+        color: root.highlighted ? Theme.highlightColor : Theme.secondaryColor
+        opacity: 0.8
     }
 }

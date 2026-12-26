@@ -15,6 +15,8 @@ CoverBackground {
             return qsTr("Not connected")
         if (!ear.ancSupported)
             return qsTr("Connected")
+        if (ear.inCase)
+            return qsTr("In the case")
         switch (ear.ancMode) {
         case Ear.ModeOff:          return qsTr("Off")
         case Ear.ModeTransparency: return qsTr("Transparency")
@@ -88,7 +90,7 @@ CoverBackground {
     }
 
     CoverActionList {
-        enabled: connected && ear.ancSupported
+        enabled: connected && ear.ancSupported && !ear.inCase
 
         CoverAction {
             iconSource: "image://theme/icon-cover-next"

@@ -260,6 +260,17 @@ static void testCustomEq()
     CHECK(!parseCustomEq(makePacket(resp::Eq, payload), parsed)); // wrong command
 }
 
+static void testBudStatus()
+{
+    uint8_t left = 0, right = 0;
+    CHECK(parseBudStatus(makePacket(resp::BudStatus, { 0x03, 0x02, 0x81, 0x03, 0x82, 0x04, 0x01 }),
+                         left, right));
+    CHECK(left == resp::BudInCase && right == 0x82);
+    CHECK(!parseBudStatus(makePacket(resp::BudStatus, { 0x01, 0x02, 0x81 }), left, right));
+    CHECK(!parseBudStatus(makePacket(resp::BudStatus, { 0x03, 0x02 }), left, right));
+    CHECK(!parseBudStatus(makePacket(resp::AncPrimary, { 0x02, 0x02, 0x81, 0x03, 0x81 }), left, right));
+}
+
 int main()
 {
     testCrcKnownValue();
@@ -275,6 +286,7 @@ int main()
     testDualConnection();
     testEq();
     testCustomEq();
+    testBudStatus();
     if (failures) {
         std::printf("%d check(s) failed\n", failures);
         return EXIT_FAILURE;

@@ -19,8 +19,8 @@ gestures and the other settings of the Nothing X app.
   gesture on the buds
 - **Battery** of the left and right earbud and the case, with charging state
 - **App cover** with the current mode, battery and a button for the next mode
-- **Connects the earbuds** from the app (pull-down menu, cover, optionally on
-  start) and opens the control channel as soon as they are connected
+- **Connects the earbuds** from the app (button, pull-down menu, cover,
+  optionally on start and when you return to the app) and opens the control channel as soon as they are connected
 - **Gestures** per side: double/triple pinch, pinch and hold, double pinch and
   hold – including which modes "noise control" switches between
 - **Equalizer:** presets (Balanced, Voice, Treble, Bass) or a custom
@@ -34,6 +34,7 @@ gestures and the other settings of the Nothing X app.
 - **Info:** model, firmware and serial number
 - Models without noise control (e.g. Ear (open)) show the battery and the
   other settings only
+- **Languages:** English and German
 
 See [Compatibility](#compatibility) for which features each model supports
 and what has been tested.
@@ -71,13 +72,15 @@ the only supported models.
 | Dual connection and device list | 🔸 | ✅ | 🔸 |
 | Model, firmware, serial number | ✅ | ✅ | ✅ |
 
-Tested on a Jolla Phone with Sailfish OS 5.1, Pinch 1.1.0.
+Tested on a Jolla Phone with Sailfish OS 5.1, Pinch 1.1.1.
 
 Over-ear headphones (e.g. Headphone (1)) show one battery value instead of
 left, right and case; their button controls are not supported yet.
 
 **Other models** (Ear (1), Ear (a), Ear (stick), CMF Buds, Headphone (1), …)
-use the same protocol and should work as well – please try it and tell me how
+use the same protocol and should work as well. Headphone (1) and CMF Buds 2
+are recognized by name and also offer spatial audio on/off (🔸 not tested;
+no head tracking) – please try it and tell me how
 it went, then I add a column for your model. Pinch only shows a setting when
 the earbuds answer for it, so trying does no harm.
 
@@ -168,8 +171,7 @@ g++ -std=c++11 -Wall -Wextra -I../src ../src/nothingprotocol.cpp protocol_test.c
 | `tests/` | Protocol tests that run on any PC |
 | `design/` | SVG sources of the app icon and the earbud illustrations |
 
-Design decisions: [`DESIGN.md`](DESIGN.md) (German); changes:
-[`CHANGELOG.md`](CHANGELOG.md).
+Changes: [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Privacy
 
