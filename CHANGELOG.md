@@ -2,6 +2,9 @@
 
 ## 1.1.1
 
+Settings are now kept after closing the app (choose your earbuds once more),
+and connecting works more reliably.
+
 - Noise control is greyed out while both earbuds are in the case (tested
   with Ear (3)).
 - Fixed: the chosen earbuds and the settings were lost when the app was
